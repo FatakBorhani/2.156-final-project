@@ -44,7 +44,7 @@ def solve(ds: list[dict], M: int) -> None:
         exp.append({"id": d["id"], "boundary": json.loads(d["boundary"]),
                     "phiedge": imp.boundary_to_ideal_mhd_parameters(b).boundary_toroidal_flux})
     WOUTS.mkdir(parents=True, exist_ok=True)
-    inp = WOUTS / "boundaries.json"
+    inp = WOUTS / f"boundaries_{ds[0]['id']}_{len(ds)}.json"  # one file per call, so calls can run in parallel
     inp.write_text(json.dumps(exp))
     subprocess.run([str(DESC_PY), str(HERE / "desc_solve.py"), str(inp), str(WOUTS), "--M", str(M)],
                    check=True)

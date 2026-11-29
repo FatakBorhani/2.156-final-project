@@ -9,6 +9,7 @@ violation (violation / |limit|; 0.1 for the vacuum well) is <= 0.01.
 This re-scores the same boundaries with finer settings and compares each metric:
 
     radial  99 -> 199 flux surfaces (adds a 4th multigrid stage)
+    m12     10x10 -> 12x12 VMEC modes (with radial and modes: a convergence ladder)
     modes   10x10 -> 14x14 VMEC modes (Boozer modes follow)
     qi      QI calculation with 2x field lines, points and contours
     all     all three at once
@@ -44,6 +45,7 @@ LEDGER = DATA / "resolution_ledger.jsonl"
 CONSTRAINTS = ["iota", "log10_qi", "mirror", "flux_compression", "vacuum_well"]
 VARIANTS = {
     "radial": dict(ns=199, modes=10, qi=1),
+    "m12": dict(ns=99, modes=12, qi=1),
     "modes": dict(ns=99, modes=14, qi=1),
     "qi": dict(ns=99, modes=10, qi=2),
     "all": dict(ns=199, modes=14, qi=2),

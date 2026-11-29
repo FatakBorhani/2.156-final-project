@@ -1,7 +1,7 @@
 """Finite-beta check: do Track A's front designs keep their properties with plasma pressure?
 
 The benchmark scores vacuum equilibria (essentially zero pressure, zero current). Here the same
-fixed boundaries are solved with VMEC++ at a volume-averaged beta of 1-3% (linear pressure
+fixed boundaries are solved with VMEC++ at a volume-averaged beta of 1-5% (linear pressure
 profile p ~ 1 - s, zero net toroidal current, as is usual for QI), using the benchmark's own
 helper to set the pressure and its "high_fidelity" settings. We then recompute the benchmark
 metrics (the "vacuum well" becomes the magnetic well with pressure) and add VMEC's Mercier
@@ -35,7 +35,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 import resolution_check as rc  # noqa: E402
 
 LEDGER = rc.DATA / "beta_ledger.jsonl"
-BETAS = [0.0, 0.01, 0.02, 0.03]
+BETAS = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05]
 
 
 def evaluate(design: dict, beta: float) -> dict:

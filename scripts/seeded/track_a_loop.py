@@ -1,8 +1,8 @@
 """Track B's method on Track A's designs: blend + screen, starting from Leif's dataset-only
 passing designs, with no public leaderboard design anywhere in the search.
 
-  parents   Leif's NFP-3 4x4 feasible designs (results/feasibility_tests/*_feasible_designs.jsonl,
-            Tests 10-17; Test 18's 5x5 designs are left out because this pipeline is 4x4)
+  parents   Leif's NFP-3 4x4 feasible designs (the results/feasibility_tests/*_feasible_designs.jsonl
+            files in PARENT_FILES, Tests 10-17; 5x5 designs are left out because this pipeline is 4x4)
             plus this arm's own novel passes, which can be blended again
   screen    the same four boosted-tree models as screen.py, trained on Proxima's dataset +
             Leif's designs + this arm's own simulations (no public designs, no Track B sims)
@@ -54,13 +54,18 @@ from training_data import dataset_part  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "results" / "feasibility_tests"
 DATA = ROOT / "data" / "track_a"
+# The design files the recorded runs (Nov 21-22) are replayed with, pinned so they still replay after
+# Leif adds more (Tests 21-22's stretch and fatten files). Tests 10-17 give the 4x4 parents; the
+# Test 18 and 20 files (modes5, finemodes, raise) hold only 5x5 designs, which are filtered out below.
+PARENT_FILES = ("chain", "compact", "descent", "descent2", "diffusion", "diffusion2", "finemodes",
+                "front", "ladder", "modes5", "raise")
 T_RANGE = (0.3, 0.7)          # blend weight range, as in surface.py
 
 
 def leif_designs() -> dict:
     """Leif's unique 4x4 feasible designs: X (standard form), A, L, worst violation, family."""
     rows = []
-    for f in sorted(TESTS.glob("*_feasible_designs.jsonl")):
+    for f in sorted(TESTS / f"{name}_feasible_designs.jsonl" for name in PARENT_FILES):
         for r in map(json.loads, f.open()):
             b = json.loads(r["boundary"])
             if b["n_field_periods"] == 3 and np.shape(b["r_cos"]) == (N_POL, N_TOR):

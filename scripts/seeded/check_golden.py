@@ -30,8 +30,7 @@ run (the refinement pilot is fine: it writes only data/refine/chains and logs).
 It reads data/ (gitignored), so it runs only where the project's data is. Data, not
 code, can also fail it: the table check if simulations were added since train.npz was
 built (run training_data.py); loop and logs if non-loop simulations land in
-data/seeded/runs/; track_a if a new *_feasible_designs.jsonl lands in
-results/feasibility_tests/.
+data/seeded/runs/; logs and track_a if one of track_a_loop.PARENT_FILES changes.
 
     python scripts/seeded/check_golden.py              # all but fullres, ~2.5 min on one core
     python scripts/seeded/check_golden.py loop hv      # some checks

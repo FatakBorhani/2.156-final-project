@@ -8,7 +8,7 @@ Fatak Borhani, Joel Pederson, & Leif Akerley
 > means, what we've found so far, and the plan. Setup and scripts are at the bottom.
 > *Drafted 2026-11-11 by Leif with Claude. Edit anything you disagree with.*
 
-Key dates: mid-term report Wed Nov 18 · **results freeze Mon Nov 30** · poster Fri Dec 4 · poster session + final report Wed Dec 9.
+Key dates: mid-term report Wed Nov 18 · **results freeze Mon Nov 30** · poster Fri Dec 4 (printing cutoff Sun Dec 6) · poster session + final report Wed Dec 9.
 
 Two tracks: **Track A** (Leif) starts from the dataset alone, where no design passes; see
 "What the feasibility tests showed". **Track B** (Joel) starts from the passing designs other
@@ -224,119 +224,94 @@ search methods with the same VMEC++ budget. Lower is better.
 
 ---
 
-## Track B: starting from the public designs (Nov 14–23)
+## Track B: starting from the public designs (Nov 14–30)
 
-*Joel, with Claude Code. Code in `scripts/seeded/`. Every number is from real
-high-fidelity simulations with the official scorer (constellaration 0.2.6).*
+*Joel, with Claude Code. Code in `scripts/seeded/`. Every result is a high-fidelity simulation
+with the official scorer (constellaration 0.2.6). The table and items 2–3 come from
+`scripts/poster/poster_numbers.py` (`results/poster/numbers.json`); other numbers come from the
+script named beside them.*
 
-Track A starts from the dataset, where no design passes. Track B starts from the ~8,000
-passing designs (3 field periods, 4×4 modes) that other teams posted to the public
-leaderboard, credited by submitter, and asks how cheaply ML can find **new** passing
-designs near them. A design counts as ours only if it is at least 0.003 from every public
-design (RMS distance between the two surfaces, after putting both in one standard form).
-
-**Scope.** Track B's gains are within the 3-field-period, 4×4 design space, whose public
-front scores 205.5. The full leaderboard front (285.3) is made of higher-resolution designs
-with 3 and 4 field periods. Only the refinement at the end of this section improves on it,
-by 0.013.
+Track A starts from the dataset, where no design passes. Track B starts from the 8,074 passing
+designs (3 field periods, 4×4 modes) that 9 teams posted to the public leaderboard, credited by
+submitter, and asks how cheaply ML can find **new** passing designs near them. A design counts as
+new if it is at least 0.003 from every public design at any resolution (RMS distance between the
+two surfaces, as a fraction of the major radius); "strict" means at least 0.01.
 
 | | |
 |---|---|
 | Scorer check | The paper's baseline re-scores to 129.80; 237 public designs re-score with 0 pass/fail flips |
-| Simulations through Nov 18 | 10,054 (~244 CPU-hours), giving 3,864 new passing designs |
-| Public 4×4 front + ours | 205.5 → **208.9** (counting only designs ≥ 0.01 from any public one: 207.45) |
-| Our designs alone | 206.9 (paper baseline: 129.8) |
+| Simulations | 12,846 in the 4×4 search (325 CPU-hours), plus 9,162 refining the leaders' designs, 985 on Track A's designs and 68 at full resolution |
+| New passing designs | 4,828, of which 1,678 are also ≥ 0.003 from each other; 1,116 strict |
+| Public 4×4 front + ours | 205.5 → **208.9** (+3.4), 64% of it at A 13.4–20 |
+| Scope | Against 3-field-period public designs at every resolution our designs add +0.38 (238.4 → 238.7); against the full leaderboard front (285.3, all field periods), nothing |
 
-Novelty was checked against the public designs stored at 4×4 only. About 90 of the 3,864 (2.4%)
-turn out to be within 0.003 of a public 3-field-period design stored at a higher resolution,
-whose extra terms are tiny. The scores above haven't been recomputed without them yet. The 1,199
-public 4×4 designs with 4 field periods are outside Track B's scope (with them, the public 4×4
-front scores 232.8).
+![Track B hypervolume](results/poster/hv_track_b.png)
 
 What we learned:
 
-1. **Random tweaks fail.** None of 784 random perturbations of public designs gave a new
-   passing design. 15 passed, but all were near-copies, within 0.0025 of a public design:
-   passing designs sit on a thin surface.
-2. **Blending works.** Mixing two public designs passes ~44% of the time and fills gaps in
-   the front (best: A 14.93 with L∇B 18.27, where the public best was 17.8). Blends are
-   interpolations, so we credit both parents.
-3. **Closeness decides passing.** For randomly picked blends, ~99% of designs within 0.005
-   of a public design pass, 59–80% at 0.007–0.01, and 9–22% beyond 0.01. The screen lifts
-   that last group to 38–58%.
-4. **The ML screen pays off where passing is rare.** The screen is gradient-boosted trees on
-   the 80 shape coefficients, deciding which candidates to simulate. Equal budgets, 3 seeds
-   per arm:
-   - On ordinary blends it finds as many new designs as random picks in about half the
-     simulations.
-   - Restricted to clearly new designs (≥ 0.01), it finds 514 passing designs in 900
-     simulations against random's 115 (57% vs 13%).
-   - The front gain matches random picks on ordinary blends and on clearly new designs. On
-     wider blends the screen added slightly more (0.35 vs 0.26 after 300 simulations).
-   - Which model does the screening barely matters (6 compared). On held-out blends they
-     rank well (AUC ~0.93 even excluding near-copies of training designs).
-   - Every model over-predicts generated designs. Adding generated designs to training
-     helps only on near-copies of them (AUC 0.87). On genuinely new generated designs the
-     screen stays near chance (AUC 0.55).
-5. **Generators don't help.** VAE, conditional VAE, diffusion and conditional diffusion
-   (145 settings of 39 models, tuned offline):
-   - The screen predicted 30–97% of their designs would pass; 0–15% did. Two-thirds of the
-     failures miss mainly on QI, by a median of 10%. A Gaussian mixture passed 47%, but only
-     with near-copies.
-   - Snapping generated designs back onto the passing surface lifts them to 67–77%, but
-     random local blends pass 90%.
-6. **Blending can't reach the full front.** At full resolution, the 12 passing blends of front
-   designs (of 60) land 0.4–1.5 L∇B below it (`fullres.py`).
+1. **Random tweaks fail.** None of 784 random perturbations of public designs gave a new passing
+   design; the 15 that passed were all within 0.003 of a public design. Passing designs sit on a
+   thin surface.
+2. **Blending works.** Mixing two public designs, (1 − t)·a + t·b, passes ~44% of the time and
+   fills gaps in the front. Who set the new front: 59 new designs from one 910-simulation batch of
+   blends and small steps with no ML (`surface.py`) set 59% of the added area, ML-screened runs 21%,
+   unscreened runs 20%.
+3. **The ML screen raises yield, not the front.** Boosted trees predict crash, pass and L∇B; each
+   round they are retrained and the 60 candidates with the best expected front gain,
+   P(no crash) · P(pass) · (predicted HV gain + 0.1), are simulated. Near-equal budgets (293–300
+   simulations per run; 480 for wider blends), 3 seeds per arm, front gain measured beyond the front
+   every arm started from:
+
+   | Arm | New passing designs per 100 simulations | Front gain |
+   |---|---|---|
+   | Ordinary blends | screen 57, random 38 (×1.5) | 0.54 vs 0.54 |
+   | Wider blends | screen 89, random 44 (×2.0) | 0.46 vs 0.38 |
+   | Strict novelty (≥ 0.01) | screen 40, random 7 (×5.7), **nearest-first (no ML) 28** | 0.12, 0.10, **0.18** |
+
+   Simulating the candidates closest to the public designs first, with no model, gets most of the
+   screen's strict-novelty lift and the most front. With the 4×4-only novelty the strict runs
+   selected on, the rates are screen 57, nearest-first 49, random 13 (screen vs nearest-first ×1.16).
+   Measured from the public front alone instead, random picks add more than the screen in every
+   group: the shared starting designs already cover much of what random picks find.
+   ![Screen vs controls](results/poster/screen_yield_gain.png)
+4. **Which screening model barely matters.** Six models (boosted trees with and without distance
+   features, random forest, neural net, nearest neighbours, Gaussian process) reach AUC 0.92–0.96
+   on held-out blends, but 0.56–0.61 on generated designs the screen had picked (0.66–0.74 on the
+   unscreened generator pilot). `screen_compare.py` writes these to `results/seeded/screen_compare.json`.
+5. **Generators fool the screen.** We tuned VAE, conditional VAE, diffusion and conditional
+   diffusion offline (145 settings of 39 models; 167 with Gaussian mixtures). The screen is
+   accurate on blends (predicted 44%, real 45%) but over-optimistic on every generator: VAE and
+   diffusion designs passed 0–15% where it predicted 30–97%. Two-thirds of the failures miss mainly
+   on QI, by a median of 10%. In the screened loop they made 36 / 52 / 6 new passing designs per
+   100 simulations (VAE / Gaussian mixture / diffusion) against 57 for blends, and added
+   +0.03 / +0.06 / 0.00 to the front against +0.54. Snapping generated designs onto the closest
+   blend of nearby public designs (`repair.py`) lifts them to 67–77%, against 90% for random local
+   blends.
+   ![Generators: predicted vs real](results/poster/generators_pred_vs_real.png)
+6. **Blending can't reach the full front.** At full resolution (`fullres.py`), 12 of 60 blends of
+   front designs pass, and they land 0.4–1.5 L∇B below it.
 
 ### Track B's method on Track A's designs (Nov 21–22)
 
-- **Blending from Leif's designs, no public data** (`track_a_loop.py`; 6 runs, 853
-  simulations):
-  - Each run adds +2.1 to +2.4 to the front of Leif's committed 4×4 designs (138.8). Pooled,
-    and with Test 18's designs cut to 4×4, Track A's front goes from 143.6 to **146.75**.
-    Leif's later Test 20 reaches 147.2 on its own.
-  - Screened and random picks add the same, and pass 57% vs 52% of the time.
-  - The new designs beat Track A's best L∇B at almost every A from 10.5 to 15.6 (all but a
-    sliver near A 12.3), but none is more compact than A 10.46.
-- **Test 18's designs don't need mode 5** (`modes5_control.py`). The 122 designs Test 18 had on
-  Nov 21 all still pass with every 5th-order term removed, with unchanged scores, so that result
-  is a 4×4 result. The 70 Test 18 designs added since, and Test 20, which deliberately moves
-  modes 4–5, haven't been checked this way.
+- Blending Leif's Nov 21 designs (`track_a_loop.py`; 6 runs, 853 simulations) raised Track A's
+  front from 143.6 to 146.75 at the time, with screened and random picks adding the same (57% vs
+  52% pass). Leif's later tests superseded these designs: they add nothing to his current front.
+- Test 18's 122 designs from Nov 21 all still pass with every 5th-order term removed
+  (`modes5_control.py`), so that result is a 4×4 result. Later designs weren't checked this way.
 
-### Refining the leaders' designs (Nov 22–23)
+### Refining the leaders' designs (Nov 22–24)
 
-`refine_leaders.py` starts the paper's optimizer (ALM-NGOpt) at 8 designs spread along the full
-public front (A 5.9–19.8) and tries to raise L∇B without raising A. Each run keeps the design's
-own resolution (modes up to 3 free) and scores every step at high fidelity. 7,036 simulations
-(163 CPU-hours), stopped after 24 of the planned 26 hours.
+`refine_leaders.py` starts the paper's optimizer (ALM-NGOpt) at designs on the full public front
+and tries to raise L∇B without raising A, scoring every step at high fidelity.
 
-**The leaders' front is locally tight: little room within the region searched.**
-
-| Start | Field periods | A | L∇B | Best L∇B gain at the same or lower A |
-|---|---|---|---|---|
-| pub-8768 | 3 | 5.91 | 5.28 | none (22% of its simulations crashed) |
-| pub-690c | 3 | 8.50 | 11.06 | +0.020 |
-| pub-2406 | 3 | 9.25 | 12.21 | +0.011 |
-| pub-5bbe | 3 | 10.96 | 14.92 | +0.003 |
-| pub-3c66 | 3 | 12.76 | 18.02 | +0.015 |
-| pub-b7d9 | 4 | 14.30 | 21.60 | none |
-| pub-f52c | 4 | 16.74 | 26.48 | +0.001 |
-| pub-69b2 | 4 | 19.76 | 32.18 | +0.006 |
-
-- The largest gain is 0.18% of L∇B. The full front's score goes from 285.271 to 285.284
-  (+0.013), mostly from designs just above the front at slightly larger A than their start.
-- 5 of the 6 gains came within the first ~100 simulations, and the next 600–900 per run added
-  nothing. The sixth, pub-3c66, improved only late: +0.011 at simulation 735, +0.015 by 894.
-- The gains are real: our scorer reproduces every start's public L∇B to within 3e-6. Some
-  spend the start's constraint slack (pub-2406's worst violation goes 0.002 → 0.0097); others
-  keep the same worst violation (pub-5bbe, pub-3c66, pub-f52c, pub-69b2).
-- **None of these designs counts as ours.** Each improved design is 0.00002–0.0016 from its
-  start, and every design above the front is within 0.0026 of a public design (our threshold
-  is 0.003). They are the leaders' designs, slightly improved, and credited to them.
-- **"Locally" means within about 0.005 of each start.** That is as far as this setting's search
-  reached (median 0.0003–0.003 over 5,795 stored designs). After the first round most of the
-  optimizer's suggestions failed the constraints, which is why later simulations added little.
-  Only one setting was tried (search box 0.05, modes up to 3); a wider search is untested.
+- **Pilot** (8 starts, A 5.9–19.8, box 0.05, modes ≤ 3; 7,036 simulations): 6 of 8 improved, by at
+  most 0.020 in L∇B (0.18%); the full front goes from 285.271 to 285.284. Every improved design is
+  within 0.0016 of its start, so these are the leaders' designs, slightly improved, and credited
+  to them.
+- **Wider settings** (4 starts × {box 0.2, modes ≤ 5}, 200–300 simulations each in an 8-hour
+  limit, `--tag`): modes ≤ 5
+  improved all four starts by 0.015–0.030 (+0.004 to the full front); the wider box improved two
+  and did worse on two (+0.002). The leaders' front is locally tight.
 
 ---
 
@@ -438,6 +413,7 @@ Run from the repo root with the `stellarator` env active. Each script's docstrin
 | `scripts/feasibility_tests/` | The feasibility tests above (surrogate, fidelity, search, PCA vs. VAE, loop, ALM warm start, ALM polish, multi-fidelity, then Tests 11–20: chains, ladders, generative seeds, descents, 5×5 modes, 4 field periods) | 5 min–14 h each |
 | `scripts/report_progress_figure.py` | Track A's hypervolume after each test and its current front (`results/report/track_a_progress.png`) | seconds |
 | `scripts/seeded/` | Track B; see the next table | |
+| `scripts/poster/` | Poster and report figures and every number on them; `make_all.sh` rebuilds all of them from the ledgers in `data/` (no simulations; runs only where the data is). Guide: `results/poster/README.md` | ~25 s |
 
 The first data script downloads the dataset (~600 MB) into the Hugging Face cache.
 
@@ -453,17 +429,19 @@ from 5–40 minutes to about one, and lifted throughput from ~130 to ~370 per ho
 | `shapes.py` · `families.py` | One standard form for boundaries, a distance between them, families and novelty |
 | `training_data.py` · `screen.py` | The screening models' training table, and the models |
 | `perturb.py` · `surface.py` | No-ML proposers: random tweaks, and blends along the passing surface |
-| `loop.py` | The pipeline: propose → screen → simulate, in rounds; screened vs. random arms |
+| `loop.py` | The pipeline: propose → screen → simulate, in rounds; screened, random and nearest-first (`--nearest`) arms |
 | `run_sims.py` | Parallel simulations, one thread each, with a time limit |
 | `generators.py` · `gen_study.py` · `gen_pilot.py` | Generative proposers, their offline trade study, and the real-simulation pilot |
 | `repair.py` · `screen_compare.py` | QI repair pilot; six screening models compared, with Shapley values |
 | `fullres.py` | Blending at the full leaderboard's resolution |
-| `report_numbers.py` | Every Track B number in the mid-term report |
+| `report_numbers.py` | Track B's totals as of the mid-term report (current numbers: `scripts/poster/poster_numbers.py`) |
+| `check_golden.py` | Read-only reproducibility check: re-picks round 0 of four reference arms and three Track A rounds, recomputes every logged round's totals, and checks the table, proposers and headline hypervolumes |
 | `track_a_loop.py` · `modes5_control.py` | Track B's method on Track A's designs; Test 18 without mode 5 |
-| `refine_leaders.py` | The paper's optimizer, started at the full front's designs |
+| `refine_leaders.py` | The paper's optimizer, started at the full front's designs (`--tag` for other settings) |
 
-Figures: `notebooks/seeded_figures.ipynb` and `notebooks/generator_trade_study.ipynb`,
-saved to `results/seeded/` and `results/generators/`.
+Mid-term figures: `notebooks/seeded_figures.ipynb` and `notebooks/generator_trade_study.ipynb`,
+saved to `results/seeded/` and `results/generators/`. Poster and report figures: `scripts/poster/`,
+saved to `results/poster/`.
 
 Evaluator input is one design per line, `{"id": ..., "boundary": <SurfaceRZFourier JSON>}`:
 
@@ -481,9 +459,9 @@ so in a `.py` file call it under `if __name__ == "__main__":`. Piping code into
 
 ```
 Docs/          presentations, figures/
-scripts/       evaluator + dataset analysis; feasibility_tests/ (Track A), seeded/ (Track B)
+scripts/       evaluator + dataset analysis; feasibility_tests/ (Track A), seeded/ (Track B), poster/
 notebooks/     Track B figures
-results/       small outputs worth keeping: feasibility_tests/, seeded/, generators/, report/
+results/       small outputs worth keeping: feasibility_tests/, seeded/, generators/, report/, poster/, submissions/
 data/          local inputs, simulation logs and scratch outputs (gitignored)
 ```
 
@@ -492,5 +470,6 @@ data/          local inputs, simulation logs and scratch outputs (gitignored)
 Claude (Claude Code) helped set up the environment, write the scripts in `scripts/`,
 analyze the dataset, make the figure, and draft this README. For Track B, Claude Code wrote
 the code in `scripts/seeded/` and the notebooks, ran and monitored the simulation campaigns,
-and drafted the Track B section, at Joel's direction. The course requires an
+and drafted the Track B section, at Joel's direction. It also built the poster and report figures
+(`scripts/poster/`) and fact-checked their numbers against the ledgers. The course requires an
 AI-use statement on every submission, so keep this section current.

@@ -32,3 +32,8 @@ wandb/
 
 # --- VMEC / DESC outputs ---
 *.nc
+
+# --- Poster and report drafts (local only) ---
+Docs/*.pdf
+Docs/*.pptx
+Docs/*.docx

@@ -1,0 +1,35 @@
+{
+  "n_train": 85496,
+  "n_context": 5000,
+  "context_sources": {
+    "dataset": 4194,
+    "ours": 570,
+    "public": 236
+  },
+  "models": {
+    "trees, all rows": {
+      "n": 600,
+      "actual": 0.683,
+      "predicted": 0.598,
+      "auc": 0.973,
+      "top_quarter_pass": 0.993,
+      "seconds": 4
+    },
+    "trees, same 5k sample": {
+      "n": 600,
+      "actual": 0.683,
+      "predicted": 0.629,
+      "auc": 0.943,
+      "top_quarter_pass": 0.953,
+      "seconds": 7
+    },
+    "TabPFN, 5k sample": {
+      "n": 600,
+      "actual": 0.683,
+      "predicted": 0.566,
+      "auc": 0.947,
+      "top_quarter_pass": 0.953,
+      "seconds": 32126
+    }
+  }
+}

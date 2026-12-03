@@ -32,3 +32,7 @@ wandb/
 
 # --- VMEC / DESC outputs ---
 *.nc
+
+# --- Plumbing-check (--dry) outputs of the feasibility tests ---
+results/feasibility_tests/*_dry.*
+results/feasibility_tests/*_dry_*

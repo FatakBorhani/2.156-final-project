@@ -1,0 +1,233 @@
+<title>Stellarator Pareto Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one instrument panel. Big front plot + readout panel side by side, the knee strip under the plot sharing its x axis. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #14171c; --muted: #5b6270; --faint: #e3e6eb; --rule: #c9ced6;
+  --a: #2a78d6; --a-soft: rgba(42,120,214,.16); --a-cloud: rgba(42,120,214,.30); --b: #6250d6; --b-cloud: rgba(98,80,214,.22);
+  --knee: rgba(20,23,28,.06); --hv: rgba(42,120,214,.09); --focus: #2a78d6;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1216; --panel: #161a20; --ink: #e8ebf0; --muted: #9aa3b2; --faint: #262c35; --rule: #39414d;
+  --a: #5ea2f0; --a-soft: rgba(94,162,240,.20); --a-cloud: rgba(94,162,240,.34); --b: #9a8cf0; --b-cloud: rgba(154,140,240,.26);
+  --knee: rgba(232,235,240,.07); --hv: rgba(94,162,240,.10); --focus: #5ea2f0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1216; --panel: #161a20; --ink: #e8ebf0; --muted: #9aa3b2; --faint: #262c35; --rule: #39414d;
+  --a: #5ea2f0; --a-soft: rgba(94,162,240,.20); --a-cloud: rgba(94,162,240,.34); --b: #9a8cf0; --b-cloud: rgba(154,140,240,.26);
+  --knee: rgba(232,235,240,.07); --hv: rgba(94,162,240,.10); --focus: #5ea2f0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(24px, 3.4vw, 34px); font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 68ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.plot { background: var(--panel); border: 1px solid var(--faint); border-radius: 10px; padding: 14px 14px 10px; min-width: 0; display: grid; gap: 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--muted); }
+.controls label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+canvas { display: block; width: 100%; touch-action: pan-y; border-radius: 4px; }
+canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#main { aspect-ratio: 16 / 10; }
+#knee { aspect-ratio: 16 / 4.2; }
+.hint { font-size: 12px; color: var(--muted); }
+aside { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--faint); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.card h2 { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
+dt { color: var(--muted); font-size: 13px; }
+dd { margin: 0; text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; font-size: 15px; }
+dd.big { font-size: 22px; }
+.src { font-size: 13px; color: var(--ink); }
+.r-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13px; }
+.r-row input { width: 100%; accent-color: var(--a); }
+.out { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.bars { display: grid; gap: 7px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) 3.4rem; gap: 8px; align-items: center; font-size: 13px; }
+.bar .t { display: grid; gap: 3px; min-width: 0; }
+.bar .track { height: 6px; background: var(--faint); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; background: var(--rule); }
+.bar.ours .fill { background: var(--a); }
+.bar .v { text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+details { background: var(--panel); border: 1px solid var(--faint); border-radius: 10px; padding: 12px 16px; }
+summary { cursor: pointer; font-size: 14px; }
+.tbl { overflow-x: auto; max-height: 340px; overflow-y: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--faint); white-space: nowrap; }
+th:last-child, td:last-child { text-align: left; }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 500; }
+td { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+td:last-child { font-family: var(--f-ui); }
+footer { font-size: 12px; color: var(--muted); max-width: 90ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">ConStellaration Benchmark 3 · Track A, dataset only</div>
+    <h1>Compactness against coil simplicity, design by design</h1>
+    <p class="lede">Each dot is a stellarator plasma boundary that passes all five physics requirements. Lower aspect ratio A means a more compact plant; higher L∇B means the field varies slowly, so coils can sit farther from the plasma. Move along the front to see what each step in compactness costs.</p>
+  </header>
+
+  <div class="grid">
+    <section class="plot" aria-label="Pareto front plot">
+      <div class="controls">
+        <label><input type="checkbox" id="showCloud" checked> <span class="sw" style="background:var(--a-cloud)"></span> All 1,014 Track A feasible designs</label>
+        <label><input type="checkbox" id="showB"> <span class="sw" style="background:var(--b)"></span> Track B's 3,864 new designs</label>
+        <label><input type="checkbox" id="showHV" checked> Hypervolume region</label>
+      </div>
+      <canvas id="main" tabindex="0" aria-label="Track A Pareto front: L gradient B against aspect ratio. Use the left and right arrow keys to step along the front."></canvas>
+      <canvas id="knee" aria-label="Coil room per unit plant size, L gradient B over A, along the front"></canvas>
+      <div class="hint">Hover or tap the plot to pick a front design; arrow keys step along the front.</div>
+    </section>
+
+    <aside>
+      <div class="card" aria-live="polite">
+        <h2>Selected front design</h2>
+        <dl>
+          <dt>Aspect ratio A</dt><dd class="big" id="vA">–</dd>
+          <dt>L∇B (normalized)</dt><dd class="big" id="vL">–</dd>
+          <dt>L∇B / A</dt><dd id="vR">–</dd>
+          <dt>Hypervolume it adds</dt><dd id="vH">–</dd>
+        </dl>
+        <div class="src" id="vS">Found by –</div>
+      </div>
+      <div class="card">
+        <h2>For a plant of a given size</h2>
+        <div class="r-row"><label for="R">Major radius R</label><input type="range" id="R" min="5" max="25" step="0.5" value="12"></div>
+        <dl>
+          <dt>R</dt><dd id="oR">–</dd>
+          <dt>Minor radius a = R / A</dt><dd id="oa">–</dd>
+          <dt>Field scale length L∇B · a</dt><dd class="big" id="oL">–</dd>
+        </dl>
+        <p class="note">L∇B is normalized by the minor radius, so its length in metres is (L∇B / A) · R. At a fixed R, that ratio is what sets the room for coils.</p>
+      </div>
+      <div class="card">
+        <h2>Hypervolume, higher is better</h2>
+        <div class="bars" id="bars"></div>
+        <p class="note">Only Track A and Track B are drawn on the plot; the other fronts are shown here by score.</p>
+      </div>
+    </aside>
+  </div>
+
+  <details>
+    <summary>Table of the 209 front designs</summary>
+    <div class="tbl"><table><thead><tr><th>A</th><th>L∇B</th><th>L∇B / A</th><th>HV added</th><th>Found by</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
+
+  <footer>Feasible means every normalized requirement violation is at most 0.01 in the official high-fidelity evaluation (VMEC++). Hypervolume is the area the front dominates up to the benchmark's reference point, A = 20 and L∇B = −1. Front values are the official re-scoring of the 212 submitted designs (209 are on the front); the cloud uses each test's own record. The shaded band at A 11 to 12 marks where L∇B / A stops rising quickly.</footer>
+</div>
+
+<script>
+(async function () {
+  const D = await fetch("pareto_data.json").then(r => r.json());
+  const F = D.front;                       // [A, L, tag] sorted by A, non-dominated
+  const n = F.length, REF_A = 20, REF_L = -1;
+  const hvAdd = F.map((p, i) => ((i + 1 < n ? F[i + 1][0] : REF_A) - p[0]) * (p[1] - (i ? F[i - 1][1] : REF_L)));
+  const label = t => (t && D.names[t]) || "an earlier test";
+  let sel = F.findIndex(p => p[0] >= 11.5);
+
+  const $ = id => document.getElementById(id);
+  const css = () => { const s = getComputedStyle(document.documentElement); const g = k => s.getPropertyValue(k).trim();
+    return { ink: g("--ink"), muted: g("--muted"), faint: g("--faint"), rule: g("--rule"), a: g("--a"), cloud: g("--a-cloud"),
+      b: g("--b"), bcloud: g("--b-cloud"), knee: g("--knee"), hv: g("--hv"), panel: g("--panel") }; };
+
+  // hypervolume bars
+  const HV = [["Proxima's ALM-NGOpt entry", 129.8], ["Track A, dataset only", 160.1, 1], ["All public designs (3 field periods, 4×4)", 205.5],
+              ["Public 4×4 + Track B's new designs", 208.9], ["Full leaderboard (all resolutions)", 285.3]];
+  $("bars").innerHTML = HV.map(([t, v, o]) => `<div class="bar${o ? " ours" : ""}"><div class="t"><span>${t}</span><div class="track"><div class="fill" style="width:${(v / 285.3 * 100).toFixed(1)}%"></div></div></div><span class="v">${v.toFixed(1)}</span></div>`).join("");
+  $("rows").innerHTML = F.map((p, i) => `<tr><td>${p[0].toFixed(2)}</td><td>${p[1].toFixed(2)}</td><td>${(p[1] / p[0]).toFixed(3)}</td><td>${hvAdd[i].toFixed(2)}</td><td>${label(p[2])}</td></tr>`).join("");
+
+  function setup(cv) { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return { c, w: r.width, h: r.height }; }
+  const X0 = 6.5, X1 = 20.4;
+  function frame(w, h, y0, y1, padL) { const L = padL, R = 12, T = 10, B = 30;
+    return { L, R, T, B, x: a => L + (a - X0) / (X1 - X0) * (w - L - R), y: v => T + (1 - (v - y0) / (y1 - y0)) * (h - T - B),
+             inv: px => X0 + (px - L) / (w - L - R) * (X1 - X0) }; }
+  function axes(c, f, w, h, col, yt, yfmt, ylab, xlab) {
+    c.font = "12px " + getComputedStyle(document.body).fontFamily; c.lineWidth = 1;
+    c.strokeStyle = col.faint; c.fillStyle = col.muted; c.textAlign = "right"; c.textBaseline = "middle";
+    for (const v of yt) { const y = f.y(v); c.beginPath(); c.moveTo(f.L, y); c.lineTo(w - f.R, y); c.stroke(); c.fillText(yfmt(v), f.L - 6, y); }
+    c.textAlign = "center"; c.textBaseline = "top";
+    for (let a = 8; a <= 20; a += 2) { const x = f.x(a); c.beginPath(); c.moveTo(x, f.T); c.lineTo(x, h - f.B); c.stroke(); if (xlab) c.fillText(a, x, h - f.B + 6); }
+    c.save(); c.translate(12, f.T + (h - f.T - f.B) / 2); c.rotate(-Math.PI / 2); c.textBaseline = "top"; c.fillText(ylab, 0, -8); c.restore();
+  }
+  function kneeBand(c, f, h, col) { c.fillStyle = col.knee; c.fillRect(f.x(11), f.T, f.x(12) - f.x(11), h - f.T - f.B); }
+
+  let geo = {};
+  function draw() {
+    const col = css();
+    // main plot
+    const m = setup($("main")), c = m.c, f = frame(m.w, m.h, -1, 20.5, 40);
+    c.clearRect(0, 0, m.w, m.h);
+    kneeBand(c, f, m.h, col);
+    axes(c, f, m.w, m.h, col, [0, 5, 10, 15, 20], v => v, "L∇B  (higher = simpler coils)", true);
+    c.fillStyle = col.muted; c.textAlign = "center"; c.textBaseline = "bottom";
+    c.fillText("aspect ratio A  (lower = more compact)", f.L + (m.w - f.L - f.R) / 2, m.h - 1);
+    if ($("showHV").checked) { c.fillStyle = col.hv; c.beginPath(); c.moveTo(f.x(F[0][0]), f.y(REF_L));
+      F.forEach((p, i) => { const a2 = i + 1 < n ? F[i + 1][0] : REF_A; c.lineTo(f.x(p[0]), f.y(p[1])); c.lineTo(f.x(a2), f.y(p[1])); });
+      c.lineTo(f.x(REF_A), f.y(REF_L)); c.closePath(); c.fill(); }
+    if ($("showB").checked) { c.fillStyle = col.bcloud; for (const p of D.trackb) { c.beginPath(); c.arc(f.x(p[0]), f.y(p[1]), 1.8, 0, 7); c.fill(); } }
+    if ($("showCloud").checked) { c.fillStyle = col.cloud; for (const p of D.cloud) { c.beginPath(); c.arc(f.x(p[0]), f.y(p[1]), 2.2, 0, 7); c.fill(); } }
+    c.strokeStyle = col.a; c.lineWidth = 2; c.beginPath(); c.moveTo(f.x(F[0][0]), f.y(F[0][1]));
+    F.forEach((p, i) => { c.lineTo(f.x(p[0]), f.y(p[1])); if (i + 1 < n) c.lineTo(f.x(F[i + 1][0]), f.y(p[1])); });
+    c.lineTo(f.x(REF_A), f.y(F[n - 1][1])); c.stroke();
+    // reference point
+    const rx = f.x(REF_A), ry = f.y(REF_L); c.strokeStyle = col.ink; c.lineWidth = 1.5; c.beginPath();
+    c.moveTo(rx - 4, ry - 4); c.lineTo(rx + 4, ry + 4); c.moveTo(rx + 4, ry - 4); c.lineTo(rx - 4, ry + 4); c.stroke();
+    c.fillStyle = col.muted; c.font = "11px " + getComputedStyle(document.body).fontFamily; c.textAlign = "right"; c.textBaseline = "bottom";
+    c.fillText("reference point", rx - 6, ry - 4); c.textAlign = "center"; c.fillText("knee", f.x(11.5), f.T + 14);
+    // selection
+    const s = F[sel], sx = f.x(s[0]), sy = f.y(s[1]);
+    c.strokeStyle = col.rule; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(sx, f.T); c.lineTo(sx, m.h - f.B); c.stroke(); c.setLineDash([]);
+    c.fillStyle = col.panel; c.beginPath(); c.arc(sx, sy, 7, 0, 7); c.fill();
+    c.fillStyle = col.a; c.beginPath(); c.arc(sx, sy, 5, 0, 7); c.fill();
+    geo.main = f;
+    // knee strip
+    const k = setup($("knee")), ck = k.c, g = frame(k.w, k.h, 0.7, 1.02, 40);
+    ck.clearRect(0, 0, k.w, k.h); kneeBand(ck, g, k.h, col);
+    axes(ck, g, k.w, k.h, col, [0.7, 0.8, 0.9, 1.0], v => v.toFixed(1), "L∇B / A", true);
+    ck.strokeStyle = col.a; ck.lineWidth = 2; ck.beginPath();
+    F.forEach((p, i) => { const y = g.y(p[1] / p[0]); i ? ck.lineTo(g.x(p[0]), y) : ck.moveTo(g.x(p[0]), y); }); ck.stroke();
+    const kx = g.x(s[0]), ky = g.y(s[1] / s[0]);
+    ck.strokeStyle = col.rule; ck.setLineDash([3, 3]); ck.lineWidth = 1; ck.beginPath(); ck.moveTo(kx, g.T); ck.lineTo(kx, k.h - g.B); ck.stroke(); ck.setLineDash([]);
+    ck.fillStyle = col.panel; ck.beginPath(); ck.arc(kx, ky, 6, 0, 7); ck.fill(); ck.fillStyle = col.a; ck.beginPath(); ck.arc(kx, ky, 4, 0, 7); ck.fill();
+    geo.knee = g;
+    readout();
+  }
+  function readout() {
+    const p = F[sel], R = +$("R").value;
+    $("vA").textContent = p[0].toFixed(2); $("vL").textContent = p[1].toFixed(2);
+    $("vR").textContent = (p[1] / p[0]).toFixed(3); $("vH").textContent = "+" + hvAdd[sel].toFixed(2);
+    $("vS").textContent = "Found by " + label(p[2]);
+    $("oR").textContent = R.toFixed(1) + " m"; $("oa").textContent = (R / p[0]).toFixed(2) + " m";
+    $("oL").textContent = (p[1] / p[0] * R).toFixed(1) + " m";
+  }
+  function pick(ev, key) { const cv = ev.currentTarget, r = cv.getBoundingClientRect(), f = geo[key];
+    const a = f.inv(ev.clientX - r.left); let best = 0, bd = 1e9;
+    F.forEach((p, i) => { const d = Math.abs(p[0] - a); if (d < bd) { bd = d; best = i; } });
+    if (best !== sel) { sel = best; draw(); } }
+  $("main").addEventListener("pointermove", e => pick(e, "main"));
+  $("main").addEventListener("pointerdown", e => pick(e, "main"));
+  $("knee").addEventListener("pointermove", e => pick(e, "knee"));
+  $("knee").addEventListener("pointerdown", e => pick(e, "knee"));
+  $("main").addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); sel = Math.max(0, Math.min(n - 1, sel + (e.key === "ArrowRight" ? 1 : -1))); draw(); } });
+  ["showCloud", "showB", "showHV"].forEach(id => $(id).addEventListener("change", draw));
+  $("R").addEventListener("input", readout);
+  new ResizeObserver(() => draw()).observe($("main"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  draw();
+})();
+</script>

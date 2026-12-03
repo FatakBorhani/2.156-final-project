@@ -53,6 +53,7 @@ LGB_FEAS_TOL = 0.0  # with LGB_MIN: 'feasible' also needs L_gradB >= LGB_MIN - t
 LOG_ORACLE_BOUNDARY = False  # Test 15 sets True: keep cheap runs' shapes (when kept) as training data
 MAX_MODE = 4  # max poloidal and toroidal mode the finisher varies (Test 18 sets 5; new coefficients start at 0)
 ALPHA = 1.5  # search-space scaling exp(-ALPHA * max(|m|, |n|)): finer modes take smaller steps
+RNG_SEED = 123  # seed for the cheap search; Test 23 varies it per repeat
 SCALE_FLOOR_MODE = None  # Test 20 sets 3: modes above it step like mode 3 (at 1.5, mode 5 moved ~400x less than mode 1)
 
 OUT = ROOT / "results" / "feasibility_tests"
@@ -158,7 +159,7 @@ def run_start(name: str, bjson: str, dry: bool, ledger: Path) -> None:
         state = al.AugmentedLagrangianState(
             x=jnp.array(x), multipliers=jnp.zeros(n_cons()), penalty_parameters=jnp.full(n_cons(), P0),
             objective=jnp.array(obj), constraints=jnp.array(cons), bounds=jnp.full(len(x), B0))
-        bounds, rng = B0, np.random.RandomState(123)
+        bounds, rng = B0, np.random.RandomState(RNG_SEED)
         print(f"[{name}] start: high {cur_hi['worst']:.4f}, very low {cur_vlo['worst']:.4f}", flush=True)
         if is_feasible(cur_hi) and STOP_ON_FEASIBLE:
             print(f"[{name}] start is already feasible", flush=True)

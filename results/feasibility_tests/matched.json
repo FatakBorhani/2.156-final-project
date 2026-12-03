@@ -1,0 +1,229 @@
+{
+  "budget_hi": {
+    "plain": 61,
+    "ml": 59
+  },
+  "targets": {
+    "ar11p5": {
+      "plain": {
+        "seeds_run": 3,
+        "reached": 0,
+        "hi_runs_to_feasible": [],
+        "median_hi_runs_to_feasible": null,
+        "final_gaps": [
+          0.014895635130808873,
+          0.015273542803985915,
+          0.015273542803985915
+        ],
+        "start_gaps": [
+          0.015273542803985915,
+          0.015273542803985915,
+          0.015273542803985915
+        ],
+        "L_gradB_feasible": [
+          null,
+          null,
+          null
+        ],
+        "runs": {
+          "1": {
+            "hi_runs": 61,
+            "very_low_runs": 6001,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.014895635130808873,
+            "L_gradB_feasible": null,
+            "start_gap": 0.015273542803985915
+          },
+          "2": {
+            "hi_runs": 61,
+            "very_low_runs": 6001,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.015273542803985915,
+            "L_gradB_feasible": null,
+            "start_gap": 0.015273542803985915
+          },
+          "3": {
+            "hi_runs": 61,
+            "very_low_runs": 6001,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.015273542803985915,
+            "L_gradB_feasible": null,
+            "start_gap": 0.015273542803985915
+          }
+        }
+      },
+      "ml": {
+        "seeds_run": 3,
+        "reached": 1,
+        "hi_runs_to_feasible": [
+          28
+        ],
+        "median_hi_runs_to_feasible": 28.0,
+        "final_gaps": [
+          0.043175816600025056,
+          0.007781226243352154,
+          0.010658468718570902
+        ],
+        "start_gaps": [
+          0.1694251790376591,
+          0.06476177276924666,
+          0.12556140337497204
+        ],
+        "L_gradB_feasible": [
+          null,
+          9.910530223550309,
+          null
+        ],
+        "runs": {
+          "1": {
+            "hi_runs": 59,
+            "very_low_runs": 5715,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.043175816600025056,
+            "L_gradB_feasible": null,
+            "start_gap": 0.1694251790376591
+          },
+          "2": {
+            "hi_runs": 29,
+            "very_low_runs": 2715,
+            "reached": true,
+            "hi_runs_to_feasible": 28,
+            "very_low_runs_to_feasible": 2715,
+            "final_gap": 0.007781226243352154,
+            "L_gradB_feasible": 9.910530223550309,
+            "start_gap": 0.06476177276924666
+          },
+          "3": {
+            "hi_runs": 59,
+            "very_low_runs": 5699,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.010658468718570902,
+            "L_gradB_feasible": null,
+            "start_gap": 0.12556140337497204
+          }
+        }
+      }
+    },
+    "ar11": {
+      "plain": {
+        "seeds_run": 3,
+        "reached": 0,
+        "hi_runs_to_feasible": [],
+        "median_hi_runs_to_feasible": null,
+        "final_gaps": [
+          0.014893480403746955,
+          0.015072677481129075,
+          0.018139684480389384
+        ],
+        "start_gaps": [
+          0.020399426760801705,
+          0.020399426760801705,
+          0.020399426760801705
+        ],
+        "L_gradB_feasible": [
+          null,
+          null,
+          null
+        ],
+        "runs": {
+          "1": {
+            "hi_runs": 61,
+            "very_low_runs": 6001,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.014893480403746955,
+            "L_gradB_feasible": null,
+            "start_gap": 0.020399426760801705
+          },
+          "2": {
+            "hi_runs": 61,
+            "very_low_runs": 6001,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.015072677481129075,
+            "L_gradB_feasible": null,
+            "start_gap": 0.020399426760801705
+          },
+          "3": {
+            "hi_runs": 61,
+            "very_low_runs": 6001,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.018139684480389384,
+            "L_gradB_feasible": null,
+            "start_gap": 0.020399426760801705
+          }
+        }
+      },
+      "ml": {
+        "seeds_run": 3,
+        "reached": 2,
+        "hi_runs_to_feasible": [
+          51,
+          42
+        ],
+        "median_hi_runs_to_feasible": 46.5,
+        "final_gaps": [
+          0.006904529785485765,
+          0.009596814656107813,
+          0.07577441589014976
+        ],
+        "start_gaps": [
+          0.1558880954812534,
+          0.09521529844033731,
+          0.18868208961370656
+        ],
+        "L_gradB_feasible": [
+          8.422420733392672,
+          8.742606212824732,
+          null
+        ],
+        "runs": {
+          "1": {
+            "hi_runs": 53,
+            "very_low_runs": 5093,
+            "reached": true,
+            "hi_runs_to_feasible": 51,
+            "very_low_runs_to_feasible": 5093,
+            "final_gap": 0.006904529785485765,
+            "L_gradB_feasible": 8.422420733392672,
+            "start_gap": 0.1558880954812534
+          },
+          "2": {
+            "hi_runs": 44,
+            "very_low_runs": 4197,
+            "reached": true,
+            "hi_runs_to_feasible": 42,
+            "very_low_runs_to_feasible": 4197,
+            "final_gap": 0.009596814656107813,
+            "L_gradB_feasible": 8.742606212824732,
+            "start_gap": 0.09521529844033731
+          },
+          "3": {
+            "hi_runs": 59,
+            "very_low_runs": 5517,
+            "reached": false,
+            "hi_runs_to_feasible": null,
+            "very_low_runs_to_feasible": null,
+            "final_gap": 0.07577441589014976,
+            "L_gradB_feasible": null,
+            "start_gap": 0.18868208961370656
+          }
+        }
+      }
+    }
+  }
+}
